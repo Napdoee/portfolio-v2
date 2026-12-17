@@ -1,0 +1,97 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+---
+
+<BaseLayout title="ClayBlog — Tulisan & Eksperimen">
+  <section class="clay-surface my-8 bg-gradient-to-br from-clay-peach/70 via-white to-clay-teal/60 p-8 sm:p-12">
+    <span class="clay-pill inline-block bg-clay-lilac px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-clay-ink">
+      Digital Garden
+    </span>
+    <h1 class="mt-4 max-w-2xl text-4xl font-extrabold tracking-tight text-clay-ink sm:text-5xl">
+      Catatan ringan tentang web, desain taktil, dan kode.
+    </h1>
+    <p class="mt-4 max-w-xl text-base leading-relaxed text-clay-muted">
+      Material clay interaktif untuk fokus utama, tipografi bersih untuk kenyamanan membaca.
+    </p>
+    <div class="mt-8 flex flex-wrap items-center gap-4">
+      <clay-button color="peach">
+        <ui-button>
+          <a href="#artikel" class="inline-block px-5 py-2.5 text-sm font-semibold text-clay-ink no-underline">
+            Jelajahi Artikel
+          </a>
+        </ui-button>
+      </clay-button>
+    </div>
+  </section>
+
+  <section id="artikel" class="mt-14">
+    <h2 class="text-2xl font-bold tracking-tight text-clay-ink">Artikel Terbaru</h2>
+    <div class="mt-6 grid gap-6 sm:grid-cols-2">
+      {posts.map((post) => (
+        <article class="clay-card clay-surface flex flex-col justify-between p-6">
+          <div>
+            <time datetime={post.data.pubDate.toISOString()} class="text-xs font-medium text-clay-muted">
+              {post.data.pubDate.toLocaleDateString('id-ID', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+              })}
+            </time>
+            <h3 class="mt-2 text-xl font-bold text-clay-ink">
+              <a href={`/blog/${post.id}`} class="hover:underline">
+                {post.data.title}
+              </a>
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed text-clay-muted">
+              {post.data.description}
+            </p>
+          </div>
+
+          <div class="mt-5 flex flex-wrap gap-2">
+            {post.data.tags.map((tag) => (
+              <span class="clay-pill bg-clay-teal/60 px-3 py-1 text-xs font-medium text-clay-ink">
+                #{tag}
+              </span>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <script>
+    import gsap from 'gsap';
+    import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    let mm: gsap.MatchMedia | undefined;
+
+    document.addEventListener('astro:page-load', () => {
+      mm?.revert();
+      const cards = document.querySelectorAll('.clay-card');
+      if (!cards.length) return;
+
+      mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from(cards, {
+          y: 24,
+          opacity: 0,
+          duration: 0.55,
+          stagger: 0.08,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: '#artikel',
+            start: 'top 85%',
+            once: true,
+          },
+        });
+      });
+    });
+  </script>
+</BaseLayout>

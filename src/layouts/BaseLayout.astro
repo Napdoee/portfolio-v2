@@ -1,0 +1,53 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@ui-sdk/core/web.css';
+import 'claymorph-ui/clay.css';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Blog interaktif dengan material Claymorphism.' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <ClientRouter />
+  </head>
+  <body class="min-h-screen bg-clay-bg text-clay-ink antialiased selection:bg-clay-teal selection:text-clay-ink">
+    <header class="mx-auto flex max-w-5xl items-center justify-between px-6 py-6">
+      <a href="/" class="text-lg font-bold tracking-tight text-clay-ink">
+        ClayBlog
+      </a>
+      <nav class="flex items-center gap-4 text-sm font-medium text-clay-muted">
+        <a href="/#artikel" class="transition-colors hover:text-clay-ink">Artikel</a>
+        <clay-button color="teal">
+          <ui-button>
+            <a href="/blog/hello-claymorphism" class="inline-block px-4 py-1.5 text-sm font-semibold text-clay-ink no-underline">
+              Mulai Baca
+            </a>
+          </ui-button>
+        </clay-button>
+      </nav>
+    </header>
+
+    <main class="mx-auto max-w-5xl px-6 pb-20">
+      <slot />
+    </main>
+
+    <footer class="mx-auto max-w-5xl border-t border-clay-ink/10 px-6 py-8 text-sm text-clay-muted">
+      Dibangun dengan Astro, Tailwind v4, claymorph-ui, dan GSAP.
+    </footer>
+
+    <script>
+      import 'claymorph-ui/button';
+    </script>
+  </body>
+</html>
